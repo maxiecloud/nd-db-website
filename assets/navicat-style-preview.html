@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>能调数据库实体关系工作台 - Navicat 风格预览</title>
+  <style>
+    :root {
+      --bg: #f4f7fc;
+      --panel: #ffffff;
+      --panel-soft: #f8fbff;
+      --ink: #16223a;
+      --text: #344054;
+      --muted: #73829a;
+      --line: #dfe7f3;
+      --blue: #2f74ff;
+      --blue-soft: #eaf2ff;
+      --violet: #7c4dff;
+      --green: #22b573;
+      --orange: #ff9f1c;
+      --red: #ff5b5b;
+      --cyan: #08b7b5;
+      --shadow: 0 18px 48px rgba(26, 49, 96, .11);
+      --shadow-soft: 0 10px 28px rgba(26, 49, 96, .08);
+      --radius: 16px;
+      --sans: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+      --mono: "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(47,116,255,.11), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(124,77,255,.10), transparent 28%),
+        linear-gradient(180deg, #fbfdff 0%, var(--bg) 100%);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr) 360px;
+      grid-template-rows: 68px minmax(0, 1fr);
+      grid-template-areas:
+        "side top top"
+        "side main detail";
+    }
+
+    .side {
+      grid-area: side;
+      padding: 18px 16px;
+      background: rgba(255,255,255,.86);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 4px 22px;
+      color: var(--ink);
+      font-weight: 800;
+      line-height: 1.18;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(145deg, #2f74ff, #7c4dff);
+      box-shadow: 0 12px 30px rgba(47,116,255,.30);
+    }
+
+    .group-title {
+      margin: 16px 8px 8px;
+      font-size: 12px;
+      color: #8a97ab;
+      font-weight: 700;
+    }
+
+    .nav button,
+    .topic button,
+    .recent button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      border-radius: 12px;
+      min-height: 42px;
+      padding: 10px 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font-weight: 650;
+    }
+
+    .nav button.active {
+      color: var(--blue);
+      background: linear-gradient(90deg, rgba(47,116,255,.14), rgba(47,116,255,.04));
+      box-shadow: inset 3px 0 0 var(--blue);
+    }
+
+    .topic button {
+      align-items: flex-start;
+      border: 1px solid var(--line);
+      background: rgba(248,251,255,.8);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .topic small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .recent button {
+      justify-content: space-between;
+      font-size: 13px;
+      color: #506079;
+    }
+
+    .top {
+      grid-area: top;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: minmax(380px, 1fr) auto auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+
+    .search {
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 10px;
+      color: var(--muted);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .search span:last-child {
+      margin-left: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #8090a8;
+    }
+
+    .pill {
+      height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(34,181,115,.12);
+    }
+
+    main {
+      grid-area: main;
+      padding: 18px 16px 28px 18px;
+      min-width: 0;
+    }
+
+    .crumb {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 2px 0 12px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .kpi {
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      min-height: 86px;
+    }
+
+    .icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+      background: linear-gradient(145deg, var(--blue), #77a8ff);
+    }
+
+    .kpi:nth-child(3) .icon { background: linear-gradient(145deg, var(--violet), #a887ff); }
+    .kpi:nth-child(4) .icon { background: linear-gradient(145deg, var(--orange), #ffbe68); }
+    .kpi:nth-child(5) .icon { background: linear-gradient(145deg, var(--cyan), #50d8d6); }
+    .kpi:nth-child(6) .icon { background: linear-gradient(145deg, var(--green), #66d39d); }
+
+    .num {
+      color: var(--ink);
+      font-size: 25px;
+      font-weight: 850;
+      letter-spacing: -.02em;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hint {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.1fr .9fr .8fr auto auto;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .btn {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      padding: 0 14px;
+      font-weight: 750;
+      color: #40516b;
+    }
+
+    .btn.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: white;
+      box-shadow: 0 12px 24px rgba(47,116,255,.22);
+    }
+
+    .workspace {
+      min-height: 560px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .graph-head {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .graph-title {
+      width: 242px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.90);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+      pointer-events: auto;
+    }
+
+    .graph-title b {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .legend {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #586780;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-mark {
+      width: 20px;
+      height: 2px;
+      background: #62718a;
+    }
+
+    .legend-mark.dash {
+      background: repeating-linear-gradient(90deg, #8f9bb1 0 6px, transparent 6px 10px);
+    }
+
+    .tools {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .tools button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      color: #4e5d73;
+      font-weight: 800;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .canvas {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(47,116,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(47,116,255,.045) 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .node {
+      position: absolute;
+      min-width: 132px;
+      border-radius: 16px;
+      border: 2px solid #b99cff;
+      background: rgba(255,255,255,.96);
+      color: var(--ink);
+      text-align: center;
+      padding: 10px 14px;
+      box-shadow: 0 18px 35px rgba(93,65,180,.12);
+    }
+
+    .node b { display: block; font-size: 15px; }
+    .node small { color: #73829a; font-size: 11px; }
+    .node.active {
+      min-width: 168px;
+      border-color: var(--blue);
+      background: linear-gradient(180deg, #ffffff, #eff5ff);
+      box-shadow: 0 18px 45px rgba(47,116,255,.28), 0 0 0 8px rgba(47,116,255,.08);
+    }
+    .node.res { border-color: #50c995; }
+    .node.sql { border-color: #56a4ff; }
+    .node.warn { border-color: #ffa843; }
+
+    .badge {
+      display: inline-flex;
+      margin-top: 7px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .n-device { left: 45%; top: 45%; transform: translate(-50%,-50%); }
+    .n-loop { left: 38%; top: 24%; }
+    .n-bb { left: 58%; top: 35%; }
+    .n-topo { left: 30%; top: 58%; }
+    .n-intf { left: 62%; top: 64%; }
+    .n-res { left: 67%; top: 18%; }
+    .n-auth { left: 18%; top: 36%; }
+
+    .status-strip {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255,255,255,.90);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      color: #5c6a80;
+      font-size: 13px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #edf4ff;
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    .insights {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.1fr 1.2fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .insight {
+      min-height: 172px;
+      padding: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink);
+      font-weight: 850;
+      margin-bottom: 10px;
+    }
+
+    .section-title a {
+      color: var(--blue);
+      font-size: 12px;
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .donut {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) 0 30%, var(--green) 30% 54%, var(--orange) 54% 72%, var(--violet) 72% 88%, #aab4c6 88% 100%);
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.5);
+    }
+
+    .donut::after {
+      content: "";
+      position: absolute;
+      inset: 26px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .insight-body {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      color: #5e6a7e;
+      font-size: 13px;
+    }
+
+    .bar {
+      height: 9px;
+      border-radius: 999px;
+      background: #edf1f8;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), #77a8ff);
+      border-radius: inherit;
+    }
+
+    .rank, .warns {
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .rank div, .warns div {
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .rank strong {
+      color: var(--red);
+    }
+
+    .warn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    .detail {
+      grid-area: detail;
+      padding: 18px 18px 28px 0;
+      min-width: 0;
+    }
+
+    .detail-card {
+      position: sticky;
+      top: 86px;
+      height: calc(100vh - 104px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .detail-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+    }
+
+    .entity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .entity .icon {
+      width: 46px;
+      height: 46px;
+    }
+
+    .entity h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 20px;
+    }
+
+    .entity p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      padding: 8px 12px 0;
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs button {
+      height: 38px;
+      border: 0;
+      background: transparent;
+      color: #77859a;
+      font-weight: 800;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tabs button.active {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .detail-scroll {
+      overflow: auto;
+      padding: 14px 16px 18px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      row-gap: 10px;
+      font-size: 13px;
+    }
+
+    .meta b { color: var(--ink); }
+
+    .path {
+      margin: 14px 0;
+      padding: 12px;
+      border-radius: 13px;
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: #52637d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #edf1f7;
+      text-align: left;
+    }
+
+    th {
+      color: #5b6a80;
+      background: #f7faff;
+      font-weight: 850;
+    }
+
+    td:first-child {
+      color: var(--ink);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .callout {
+      position: absolute;
+      z-index: 10;
+      left: 50%;
+      top: 382px;
+      width: 500px;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,.96);
+      border: 1px solid rgba(127,95,255,.28);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .callout h3 {
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfdff;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .mini b {
+      color: var(--ink);
+      display: block;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <div class="logo">◇</div>
+        <div>数据库数据实体<br>关联关系分析平台</div>
+      </div>
+
+      <div class="group-title">工作区</div>
+      <div class="nav">
+        <button class="active">▣ 首页总览</button>
+        <button>▤ 实体检索</button>
+        <button>◎ 关系图谱</button>
+        <button>◈ 质量复核</button>
+        <button>☍ 问题定位</button>
+      </div>
+
+      <div class="group-title">常用专题</div>
+      <div class="topic">
+        <button>IPRAN 拓扑链路<small>device → loopdevinfo / bbinfo → ipranlooptopo</small></button>
+        <button>资源设备链路<small>cm_res_device → hwinfo → intf</small></button>
+        <button>LLDP 二层拓扑<small>lldplocalcli / lldppeercli → l2topo</small></button>
+      </div>
+
+      <div class="group-title">最近访问</div>
+      <div class="recent">
+        <button><span>device</span><small>刚刚</small></button>
+        <button><span>loopdevinfo</span><small>8 分钟</small></button>
+        <button><span>ipranlooptopo</span><small>16 分钟</small></button>
+      </div>
+    </aside>
+
+    <header class="top">
+      <div class="search">⌕ <span>当前 Schema 内搜索：servopen，输入实体、字段、表名，例如 DEVICEID / ipranlooptopo / rm_res_intf</span><span>/</span></div>
+      <div class="pill">环境 <span class="dot"></span> 本地快照</div>
+      <div class="pill">Schema <b>servopen (614)</b></div>
+      <div class="pill">数 关系分析师</div>
+    </header>
+
+    <main>
+      <div class="crumb">首页  ›  主题域  ›  servopen.device  ›  关系路径  ›  影响分析</div>
+
+      <section class="kpis">
+        <div class="card kpi"><div class="icon">▦</div><div><div class="num">3,603</div><div class="label">实体总数</div><div class="hint">业务库 27</div></div></div>
+        <div class="card kpi"><div class="icon">☍</div><div><div class="num">3,068</div><div class="label">关系链路数</div><div class="hint">确认 57</div></div></div>
+        <div class="card kpi"><div class="icon">◆</div><div><div class="num">8</div><div class="label">核心主题域</div><div class="hint">servopen / res</div></div></div>
+        <div class="card kpi"><div class="icon">!</div><div><div class="num">3,011</div><div class="label">弱关系待复核</div><div class="hint">需结合业务校验</div></div></div>
+        <div class="card kpi"><div class="icon">◷</div><div><div class="num">13</div><div class="label">核心样例表</div><div class="hint">每表最多 10 条</div></div></div>
+        <div class="card kpi"><div class="icon">☑</div><div><div class="num">60 分</div><div class="label">质量评分</div><div class="hint">外键事实不混推断</div></div></div>
+      </section>
+
+      <section class="card filters">
+        <div class="field">数据库 <b>servopen (614)</b></div>
+        <div class="field">实体分类 <b>全部</b></div>
+        <div class="field">关系证据 <b>字段与命名推断</b></div>
+        <div class="field">图谱深度 <b>1 跳邻居</b></div>
+        <div class="field">数据质量 <b>全部</b></div>
+        <button class="btn">重置</button>
+        <button class="btn primary">高级查询</button>
+      </section>
+
+      <section class="card workspace">
+        <div class="canvas"></div>
+        <svg viewBox="0 0 900 560" preserveAspectRatio="none">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10z" fill="#62718a"/>
+            </marker>
+            <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10z" fill="#8f9bb1"/>
+            </marker>
+          </defs>
+          <path d="M410 258 C400 185 390 150 368 120" fill="none" stroke="#62718a" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M485 270 C555 235 568 210 620 185" fill="none" stroke="#62718a" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M394 310 C342 342 308 350 270 370" fill="none" stroke="#8f9bb1" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow2)"/>
+          <path d="M505 320 C565 360 590 392 628 415" fill="none" stroke="#8f9bb1" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow2)"/>
+          <path d="M505 250 C610 148 635 126 665 96" fill="none" stroke="#56a4ff" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M350 285 C250 250 205 220 175 210" fill="none" stroke="#8f9bb1" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow2)"/>
+        </svg>
+
+        <div class="graph-head">
+          <div class="graph-title">
+            <b>实体关系网络图</b>
+            参考 Navicat 关系图：表节点为卡片，关系线标注字段，确认关系与推断关系分层展示。
+            <div class="legend">
+              <div class="legend-row"><span class="legend-mark"></span> 主键/索引/SQL确认</div>
+              <div class="legend-row"><span class="legend-mark dash"></span> 字段与命名推断</div>
+            </div>
+          </div>
+          <div class="tools">
+            <button>−</button><button>＋</button><button>□</button><button>⇩</button>
+          </div>
+        </div>
+
+        <div class="node active n-device"><b>device</b><small>servopen · 设备 · BASE TABLE</small><span class="badge">DEVICEID 主键</span></div>
+        <div class="node n-loop"><b>loopdevinfo</b><small>servopen · 拓扑</small><span class="badge">ADEVICEID / BDEVICEID</span></div>
+        <div class="node warn n-bb"><b>bbinfo</b><small>servopen · 拓扑</small><span class="badge">B1DEVICEID / B2DEVICEID</span></div>
+        <div class="node n-topo"><b>ipranlooptopo</b><small>servopen · 拓扑</small><span class="badge">NEIP / DEVICEID</span></div>
+        <div class="node res n-intf"><b>rm_res_intf</b><small>res · 端口</small><span class="badge">devid + ifdescr</span></div>
+        <div class="node res n-res"><b>cm_res_device</b><small>res · 设备资源</small><span class="badge">devid</span></div>
+        <div class="node sql n-auth"><b>cm_res_devauth</b><small>res · 账号授权</small><span class="badge">auth / account</span></div>
+
+        <div class="status-strip">
+          当前图谱 <span class="chip">servopen.device</span> 节点 7 关系 6 确认 2 推断 4
+        </div>
+      </section>
+
+      <section class="insights">
+        <div class="card insight">
+          <div class="section-title">实体分类分布 <a href="#">钻取</a></div>
+          <div class="insight-body">
+            <div class="donut"></div>
+            <div>其他 1557<br>资源 498<br>告警 429<br>拓扑 327</div>
+          </div>
+        </div>
+        <div class="card insight">
+          <div class="section-title">关系类型分布 <a href="#">钻取</a></div>
+          字段与命名推断
+          <div class="bar"><span style="width:92%"></span></div>
+          SQL/视图确认
+          <div class="bar"><span style="width:18%"></span></div>
+          索引/主键确认
+          <div class="bar"><span style="width:12%"></span></div>
+        </div>
+        <div class="card insight">
+          <div class="section-title">热点实体排行 <a href="#">聚焦</a></div>
+          <div class="rank">
+            <div><strong>1</strong><span>device</span><b>126</b></div>
+            <div><strong>2</strong><span>loopdevinfo</span><b>116</b></div>
+            <div><strong>3</strong><span>ipranlooptopo</span><b>91</b></div>
+            <div><strong>4</strong><span>cm_res_device</span><b>89</b></div>
+          </div>
+        </div>
+        <div class="card insight">
+          <div class="section-title">异常关系告警 <a href="#">复核</a></div>
+          <div class="warns">
+            <div><span class="warn-dot"></span><span>loopdevinfo → device 字段推断需确认</span><b>中</b></div>
+            <div><span class="warn-dot"></span><span>bbinfo → device 无外键约束</span><b>中</b></div>
+            <div><span class="warn-dot"></span><span>ipranlooptopo 样例匹配不足</span><b>低</b></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="detail">
+      <section class="card detail-card">
+        <div class="detail-header">
+          <div class="entity">
+            <div class="icon">▦</div>
+            <div>
+              <h2>device</h2>
+              <p>servopen · 设备 · BASE TABLE</p>
+            </div>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="active">字段详情</button>
+          <button>关系详情</button>
+          <button>样例数据</button>
+          <button>影响分析</button>
+        </div>
+        <div class="detail-scroll">
+          <div class="meta">
+            <span>实体描述</span><b>设备类实体，来源于 servopen 库。</b>
+            <span>主键 PK</span><b><span class="chip">DEVICEID</span></b>
+            <span>索引数</span><b>8</b>
+            <span>字段数</span><b>73</b>
+            <span>样例</span><b>已导出样例 · latest-time</b>
+            <span>关系路径</span><b>device → loopdevinfo / bbinfo → ipranlooptopo</b>
+          </div>
+          <div class="path">
+            右侧只显示当前实体详情；字段字典和影响分析不再出现在左侧主菜单，避免入口重复。
+          </div>
+          <table>
+            <thead><tr><th>字段名</th><th>类型</th><th>主外键</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>DEVICEID</td><td>char(36)</td><td>PRI</td><td>设备主键</td></tr>
+              <tr><td>DEVICENAME</td><td>varchar(255)</td><td>-</td><td>设备名称</td></tr>
+              <tr><td>LOOPADDRESS</td><td>varchar(45)</td><td>MUL</td><td>Loopback 地址</td></tr>
+              <tr><td>DEVICETYPECODE</td><td>varchar(20)</td><td>-</td><td>设备类型</td></tr>
+              <tr><td>LATEST_TIME</td><td>datetime</td><td>-</td><td>采集更新时间</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+
+    <section class="callout">
+      <h3>关系详情弹窗 · Navicat 化表达</h3>
+      <div class="mini-grid">
+        <div class="mini"><b>关系字段</b>loopdevinfo.ADEVICEID / BDEVICEID → device.DEVICEID</div>
+        <div class="mini"><b>证据等级</b>字段与命名推断；无显式外键，不能当作数据库事实。</div>
+        <div class="mini"><b>样例匹配</b>10 条样例仅作辅助证据，匹配不到不代表无关系。</div>
+        <div class="mini"><b>排障用途</b>拓扑页面搜不到设备时，优先检查 device → loopdevinfo + bbinfo → ipranlooptopo。</div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

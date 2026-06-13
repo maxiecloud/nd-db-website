@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>能调数据库实体关系工作台 - 大厂级展示稿 V2</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-2: #f8fbff;
+      --ink: #111b31;
+      --text: #344054;
+      --muted: #738099;
+      --line: #dce5f2;
+      --line-2: #edf2f8;
+      --blue: #2f74ff;
+      --blue-2: #66a0ff;
+      --blue-soft: #eaf2ff;
+      --violet: #7c4dff;
+      --green: #22b573;
+      --orange: #ff9f1c;
+      --red: #f04438;
+      --cyan: #08b7b5;
+      --shadow: 0 22px 60px rgba(18, 42, 82, .12);
+      --shadow-soft: 0 10px 28px rgba(18, 42, 82, .08);
+      --radius: 16px;
+      --sans: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+      --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(47,116,255,.13), transparent 26%),
+        radial-gradient(circle at 82% 10%, rgba(124,77,255,.11), transparent 25%),
+        linear-gradient(180deg, #fbfdff 0%, var(--bg) 100%);
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 392px;
+      grid-template-rows: 68px minmax(0, 1fr);
+      grid-template-areas:
+        "side top top"
+        "side main detail";
+    }
+
+    .side {
+      grid-area: side;
+      border-right: 1px solid var(--line);
+      background: rgba(255,255,255,.9);
+      backdrop-filter: blur(18px);
+      padding: 18px 16px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 4px 4px 20px;
+      border-bottom: 1px solid var(--line-2);
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+      background: linear-gradient(145deg, #2f74ff, #7657ff);
+      box-shadow: 0 16px 36px rgba(47,116,255,.30);
+    }
+
+    .brand strong {
+      display: block;
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.18;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-title {
+      margin: 18px 8px 8px;
+      color: #8b98ad;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 42px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #42516a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      font-weight: 750;
+      text-align: left;
+    }
+
+    .nav-btn.active {
+      color: var(--blue);
+      background: linear-gradient(90deg, rgba(47,116,255,.15), rgba(47,116,255,.04));
+      box-shadow: inset 3px 0 0 var(--blue);
+    }
+
+    .topic {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff, #f8fbff);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 9px;
+    }
+
+    .topic strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .topic small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .recent {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 11px;
+      color: #506078;
+      font-size: 13px;
+    }
+
+    .recent b { color: var(--ink); font-family: var(--mono); }
+
+    .topbar {
+      grid-area: top;
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: minmax(360px, 1fr) auto auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(18px);
+    }
+
+    .search {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: white;
+      color: var(--muted);
+      box-shadow: var(--shadow-soft);
+      min-width: 0;
+    }
+
+    .search .text {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .kbd {
+      margin-left: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px 8px;
+      color: #8592a8;
+      font: 12px var(--mono);
+    }
+
+    .top-pill {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: white;
+      color: var(--ink);
+      font-weight: 800;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(34,181,115,.13);
+    }
+
+    main {
+      grid-area: main;
+      min-width: 0;
+      padding: 18px 16px 30px 18px;
+    }
+
+    .crumb {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.94);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .metric {
+      min-height: 88px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .metric-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+      background: linear-gradient(145deg, var(--blue), #78aaff);
+    }
+
+    .metric:nth-child(3) .metric-icon { background: linear-gradient(145deg, var(--violet), #a78cff); }
+    .metric:nth-child(4) .metric-icon { background: linear-gradient(145deg, var(--orange), #ffc06b); }
+    .metric:nth-child(5) .metric-icon { background: linear-gradient(145deg, var(--cyan), #5bd7d5); }
+    .metric:nth-child(6) .metric-icon { background: linear-gradient(145deg, var(--green), #67d59e); }
+
+    .metric-num {
+      color: var(--ink);
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric-note {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .filterbar {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.15fr .95fr .9fr auto auto;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .select {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: white;
+      color: #53637b;
+      font-size: 13px;
+    }
+
+    .select b { color: var(--ink); }
+
+    .btn {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 0 14px;
+      background: white;
+      color: #40516b;
+      font-weight: 800;
+    }
+
+    .btn.primary {
+      border-color: var(--blue);
+      color: white;
+      background: var(--blue);
+      box-shadow: 0 12px 26px rgba(47,116,255,.24);
+    }
+
+    .workbench {
+      height: 600px;
+      position: relative;
+      overflow: hidden;
+      border-color: #d6e3f5;
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(47,116,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(47,116,255,.045) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, rgba(47,116,255,.10), transparent 28%);
+      background-size: 34px 34px, 34px 34px, auto;
+    }
+
+    .graph-info {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 270px;
+      z-index: 2;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.92);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .graph-info strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .graph-info p {
+      margin: 0;
+      color: #69778d;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .legend {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #59687e;
+    }
+
+    .legend div {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .line-sample {
+      width: 26px;
+      height: 2px;
+      background: #52637a;
+    }
+
+    .line-sample.sql { background: #3182ff; }
+    .line-sample.guess { background: repeating-linear-gradient(90deg, #8793a8 0 6px, transparent 6px 10px); }
+
+    .graph-tools {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+    }
+
+    .graph-tools button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: #53627a;
+      background: white;
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+    }
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .table-node {
+      position: absolute;
+      width: 214px;
+      overflow: hidden;
+      border: 1px solid #c9d8ee;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 18px 38px rgba(26, 49, 96, .13);
+    }
+
+    .table-node.active {
+      border: 2px solid var(--blue);
+      box-shadow: 0 18px 46px rgba(47,116,255,.24), 0 0 0 7px rgba(47,116,255,.08);
+    }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      color: var(--ink);
+      background: linear-gradient(180deg, #f8fbff, #edf5ff);
+      border-bottom: 1px solid var(--line);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .node-head span {
+      color: var(--muted);
+      font: 11px var(--mono);
+      font-weight: 700;
+    }
+
+    .cols {
+      display: grid;
+      font-size: 11px;
+    }
+
+    .col {
+      display: grid;
+      grid-template-columns: 20px 1fr auto;
+      gap: 7px;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--line-2);
+    }
+
+    .col:last-child { border-bottom: 0; }
+    .col b { color: var(--ink); font-family: var(--mono); font-size: 10.5px; }
+    .col em { font-style: normal; color: #8b98ad; font-family: var(--mono); font-size: 10px; }
+
+    .key {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--blue);
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .key.fk { background: var(--green); }
+    .key.idx { background: #9aa6b8; }
+
+    .node-device { left: 42%; top: 43%; transform: translate(-50%, -50%); }
+    .node-loop { left: 35%; top: 19%; }
+    .node-bb { left: 61%; top: 28%; }
+    .node-topo { left: 25%; top: 57%; }
+    .node-cm { left: 66%; top: 14%; }
+    .node-intf { left: 63%; top: 63%; }
+    .node-auth { left: 12%; top: 34%; }
+
+    .edge-label {
+      position: absolute;
+      z-index: 2;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.92);
+      color: #657389;
+      font: 11px var(--mono);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .el-1 { left: 40%; top: 33%; }
+    .el-2 { left: 55%; top: 39%; }
+    .el-3 { left: 33%; top: 55%; }
+    .el-4 { left: 54%; top: 58%; }
+    .el-5 { left: 58%; top: 22%; }
+
+    .minimap {
+      position: absolute;
+      right: 14px;
+      bottom: 62px;
+      width: 142px;
+      height: 92px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,.88);
+      box-shadow: var(--shadow-soft);
+      padding: 8px;
+    }
+
+    .mini-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .mini-dot:nth-child(2) { left: 42px; top: 28px; background: var(--violet); }
+    .mini-dot:nth-child(3) { left: 84px; top: 30px; background: var(--green); }
+    .mini-dot:nth-child(4) { left: 58px; top: 54px; background: var(--orange); }
+    .mini-dot:nth-child(5) { left: 104px; top: 58px; background: var(--cyan); }
+
+    .graph-status {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255,255,255,.92);
+      color: #5d6b80;
+      font-size: 13px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 9px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 850;
+      font-size: 12px;
+    }
+
+    .bottom {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.05fr 1.25fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .insight {
+      min-height: 170px;
+      padding: 14px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .card-title a {
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .donut {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) 0 30%, var(--green) 30% 54%, var(--orange) 54% 71%, var(--violet) 71% 87%, #aeb8c9 87% 100%);
+      position: relative;
+    }
+
+    .donut::after {
+      content: "";
+      position: absolute;
+      inset: 27px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .list {
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+      color: #5f6d82;
+    }
+
+    .bar-row {
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #56657c;
+    }
+
+    .bar {
+      margin-top: 6px;
+      height: 9px;
+      border-radius: 999px;
+      background: #edf2f8;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), #7aabff);
+    }
+
+    .rank div,
+    .warn div {
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .rank strong { color: var(--red); }
+    .rank span { color: var(--ink); font-family: var(--mono); }
+
+    .warn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    .detail {
+      grid-area: detail;
+      padding: 18px 18px 30px 0;
+      min-width: 0;
+    }
+
+    .detail-card {
+      position: sticky;
+      top: 86px;
+      height: calc(100vh - 104px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-color: #d6e3f5;
+    }
+
+    .detail-head {
+      padding: 16px;
+      background: linear-gradient(180deg, #ffffff, #f7fbff);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .entity-title {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .entity-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+      background: linear-gradient(145deg, var(--blue), #7aaaff);
+    }
+
+    .entity-title h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 21px;
+    }
+
+    .entity-title p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .health {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .health div {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      padding: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .health b {
+      display: block;
+      color: var(--ink);
+      font-size: 15px;
+      margin-top: 3px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: white;
+      border-bottom: 1px solid var(--line);
+      padding: 8px 12px 0;
+      gap: 2px;
+    }
+
+    .tabs button {
+      height: 38px;
+      border: 0;
+      background: transparent;
+      color: #77859a;
+      border-bottom: 3px solid transparent;
+      font-weight: 850;
+      font-size: 13px;
+    }
+
+    .tabs button.active {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .detail-body {
+      overflow: auto;
+      padding: 14px 16px 18px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .meta span { color: var(--muted); }
+    .meta b { color: var(--ink); }
+
+    .path-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #f8fbff;
+      margin-bottom: 14px;
+    }
+
+    .path-box strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 9px;
+    }
+
+    .path-flow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: #58677e;
+      font-size: 12px;
+    }
+
+    .path-flow .tag {
+      background: white;
+      border: 1px solid var(--line);
+      color: #40516b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line-2);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f7faff;
+      color: #59687e;
+      font-weight: 900;
+    }
+
+    td:first-child {
+      color: var(--ink);
+      font-family: var(--mono);
+      font-weight: 800;
+    }
+
+    .drawer {
+      position: absolute;
+      left: calc(248px + 18px + 22%);
+      top: 414px;
+      width: 540px;
+      z-index: 10;
+      border: 1px solid rgba(47,116,255,.22);
+      border-radius: 16px;
+      background: rgba(255,255,255,.97);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+    }
+
+    .drawer-head b { color: var(--ink); }
+
+    .drawer-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .drawer-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfdff;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .drawer-item b {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 1400px) {
+      .shell { grid-template-columns: 232px minmax(0, 1fr); grid-template-areas: "side top" "side main"; }
+      .detail { display: none; }
+      .score-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">
+        <div class="brand-mark">◇</div>
+        <div>
+          <strong>数据库实体<br>关系分析平台</strong>
+          <span>能调 / MySQL 5.7 快照</span>
+        </div>
+      </div>
+
+      <div class="nav-title">工作区</div>
+      <button class="nav-btn active">▣ 首页总览</button>
+      <button class="nav-btn">▤ 实体检索</button>
+      <button class="nav-btn">◎ 关系图谱</button>
+      <button class="nav-btn">◈ 质量复核</button>
+      <button class="nav-btn">☍ 问题定位</button>
+
+      <div class="nav-title">常用专题</div>
+      <div class="topic"><strong>IPRAN 拓扑链路</strong><small>device → loopdevinfo / bbinfo → ipranlooptopo</small></div>
+      <div class="topic"><strong>资源设备链路</strong><small>cm_res_device → rm_res_hwinfo → rm_res_intf</small></div>
+      <div class="topic"><strong>LLDP 二层拓扑</strong><small>rm_res_lldplocalcli / peercli → rm_res_l2topo</small></div>
+
+      <div class="nav-title">最近访问</div>
+      <div class="recent"><b>device</b><span>刚刚</span></div>
+      <div class="recent"><b>loopdevinfo</b><span>8 分钟</span></div>
+      <div class="recent"><b>ipranlooptopo</b><span>16 分钟</span></div>
+    </aside>
+
+    <header class="topbar">
+      <div class="search">⌕ <span class="text">全局搜索：实体、字段、表名、主题域，例如 DEVICEID / ipranlooptopo / rm_res_intf</span><span class="kbd">/</span></div>
+      <div class="top-pill">环境 <span class="dot"></span> 本地快照</div>
+      <div class="top-pill">Schema <b>servopen (614)</b></div>
+      <div class="top-pill">数 关系分析师</div>
+    </header>
+
+    <main>
+      <div class="crumb">首页  ›  主题域  ›  servopen.device  ›  关系路径  ›  影响分析</div>
+
+      <section class="score-row">
+        <div class="card metric"><div class="metric-icon">▦</div><div><div class="metric-num">3,603</div><div class="metric-label">实体总数</div><div class="metric-note">业务库 27</div></div></div>
+        <div class="card metric"><div class="metric-icon">☍</div><div><div class="metric-num">3,068</div><div class="metric-label">关系链路数</div><div class="metric-note">确认 57</div></div></div>
+        <div class="card metric"><div class="metric-icon">◆</div><div><div class="metric-num">8</div><div class="metric-label">核心主题域</div><div class="metric-note">servopen / res</div></div></div>
+        <div class="card metric"><div class="metric-icon">!</div><div><div class="metric-num">3,011</div><div class="metric-label">弱关系待复核</div><div class="metric-note">需结合业务校验</div></div></div>
+        <div class="card metric"><div class="metric-icon">◷</div><div><div class="metric-num">13</div><div class="metric-label">核心样例表</div><div class="metric-note">每表最多 10 条</div></div></div>
+        <div class="card metric"><div class="metric-icon">☑</div><div><div class="metric-num">60 分</div><div class="metric-label">质量评分</div><div class="metric-note">外键事实不混推断</div></div></div>
+      </section>
+
+      <section class="card filterbar">
+        <div class="select">数据库 <b>servopen (614)</b></div>
+        <div class="select">实体分类 <b>全部</b></div>
+        <div class="select">关系证据 <b>字段与命名推断</b></div>
+        <div class="select">图谱深度 <b>1 跳邻居</b></div>
+        <div class="select">数据质量 <b>全部</b></div>
+        <button class="btn">重置</button>
+        <button class="btn primary">高级查询</button>
+      </section>
+
+      <section class="card workbench">
+        <div class="grid-bg"></div>
+        <svg viewBox="0 0 980 600" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#52637a"/></marker>
+            <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8793a8"/></marker>
+            <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3182ff"/></marker>
+          </defs>
+          <path d="M446 274 C420 205 402 162 382 126" fill="none" stroke="#52637a" stroke-width="2.2" marker-end="url(#a)"/>
+          <path d="M516 283 C592 255 610 225 670 192" fill="none" stroke="#52637a" stroke-width="2.2" marker-end="url(#a)"/>
+          <path d="M416 340 C336 360 300 380 255 410" fill="none" stroke="#8793a8" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#b)"/>
+          <path d="M540 346 C606 395 625 420 668 454" fill="none" stroke="#8793a8" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#b)"/>
+          <path d="M530 260 C625 145 657 120 690 94" fill="none" stroke="#3182ff" stroke-width="2.4" marker-end="url(#c)"/>
+          <path d="M400 300 C276 260 224 235 165 222" fill="none" stroke="#8793a8" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#b)"/>
+        </svg>
+
+        <div class="graph-info">
+          <strong>实体关系网络图</strong>
+          <p>参考 Navicat ER 图：表以字段卡片呈现，线条标注关联字段，并严格区分确认关系与命名推断。</p>
+          <div class="legend">
+            <div><span class="line-sample"></span> 主键/索引确认</div>
+            <div><span class="line-sample sql"></span> SQL/视图确认</div>
+            <div><span class="line-sample guess"></span> 字段与命名推断</div>
+          </div>
+        </div>
+        <div class="graph-tools"><button>−</button><button>＋</button><button>□</button><button>⇩</button></div>
+
+        <div class="table-node active node-device">
+          <div class="node-head">device <span>servopen</span></div>
+          <div class="cols">
+            <div class="col"><span class="key">PK</span><b>DEVICEID</b><em>char(36)</em></div>
+            <div class="col"><span class="key idx">I</span><b>DEVICENAME</b><em>varchar</em></div>
+            <div class="col"><span class="key idx">I</span><b>LOOPADDRESS</b><em>varchar</em></div>
+            <div class="col"><span></span><b>DEVICETYPECODE</b><em>varchar</em></div>
+          </div>
+        </div>
+
+        <div class="table-node node-loop">
+          <div class="node-head">loopdevinfo <span>servopen</span></div>
+          <div class="cols">
+            <div class="col"><span class="key">PK</span><b>ID</b><em>varchar</em></div>
+            <div class="col"><span class="key fk">R</span><b>ADEVICEID</b><em>char</em></div>
+            <div class="col"><span class="key fk">R</span><b>BDEVICEID</b><em>char</em></div>
+          </div>
+        </div>
+
+        <div class="table-node node-bb">
+          <div class="node-head">bbinfo <span>servopen</span></div>
+          <div class="cols">
+            <div class="col"><span class="key">PK</span><b>ID</b><em>varchar</em></div>
+            <div class="col"><span class="key fk">R</span><b>B1DEVICEID</b><em>char</em></div>
+            <div class="col"><span class="key fk">R</span><b>B2DEVICEID</b><em>char</em></div>
+          </div>
+        </div>
+
+        <div class="table-node node-topo">
+          <div class="node-head">ipranlooptopo <span>servopen</span></div>
+          <div class="cols">
+            <div class="col"><span class="key">PK</span><b>ID</b><em>varchar</em></div>
+            <div class="col"><span class="key fk">R</span><b>DEVICEID</b><em>char</em></div>
+            <div class="col"><span class="key idx">I</span><b>NEIP</b><em>varchar</em></div>
+          </div>
+        </div>
+
+        <div class="table-node node-cm">
+          <div class="node-head">cm_res_device <span>res</span></div>
+          <div class="cols">
+            <div class="col"><span class="key">PK</span><b>devid</b><em>varchar</em></div>
+            <div class="col"><span class="key idx">I</span><b>devip</b><em>varchar</em></div>
+            <div class="col"><span></span><b>devname</b><em>varchar</em></div>
+          </div>
+        </div>
+
+        <div class="table-node node-intf">
+          <div class="node-head">rm_res_intf <span>res</span></div>
+          <div class="cols">
+            <div class="col"><span class="key fk">R</span><b>devid</b><em>varchar</em></div>
+            <div class="col"><span class="key idx">I</span><b>ifdescr</b><em>varchar</em></div>
+            <div class="col"><span></span><b>portcode</b><em>varchar</em></div>
+          </div>
+        </div>
+
+        <div class="table-node node-auth">
+          <div class="node-head">cm_res_devauth <span>res</span></div>
+          <div class="cols">
+            <div class="col"><span class="key">PK</span><b>id</b><em>varchar</em></div>
+            <div class="col"><span class="key fk">R</span><b>devid</b><em>varchar</em></div>
+            <div class="col"><span></span><b>username</b><em>masked</em></div>
+          </div>
+        </div>
+
+        <div class="edge-label el-1">ADEVICEID → DEVICEID</div>
+        <div class="edge-label el-2">B1/B2DEVICEID → DEVICEID</div>
+        <div class="edge-label el-3">NEIP / DEVICEID</div>
+        <div class="edge-label el-4">devid + ifdescr</div>
+        <div class="edge-label el-5">devid ↔ DEVICEID 推断</div>
+
+        <div class="minimap">
+          <span class="mini-dot" style="left:62px;top:42px"></span><span class="mini-dot"></span><span class="mini-dot"></span><span class="mini-dot"></span><span class="mini-dot"></span>
+        </div>
+
+        <div class="graph-status">
+          当前图谱 <span class="tag">servopen.device</span> 节点 7 关系 6 确认 2 推断 4
+        </div>
+      </section>
+
+      <section class="bottom">
+        <div class="card insight">
+          <div class="card-title">实体分类分布 <a href="#">钻取</a></div>
+          <div class="donut-wrap"><div class="donut"></div><div class="list"><span>其他 1,557</span><span>资源 498</span><span>告警 429</span><span>拓扑 327</span></div></div>
+        </div>
+        <div class="card insight">
+          <div class="card-title">关系类型分布 <a href="#">钻取</a></div>
+          <div class="bar-row">字段与命名推断<div class="bar"><span style="width:92%"></span></div></div>
+          <div class="bar-row">SQL/视图确认<div class="bar"><span style="width:18%"></span></div></div>
+          <div class="bar-row">索引/主键确认<div class="bar"><span style="width:12%"></span></div></div>
+        </div>
+        <div class="card insight">
+          <div class="card-title">热点实体排行 <a href="#">聚焦</a></div>
+          <div class="rank">
+            <div><strong>1</strong><span>device</span><b>126</b></div>
+            <div><strong>2</strong><span>loopdevinfo</span><b>116</b></div>
+            <div><strong>3</strong><span>ipranlooptopo</span><b>91</b></div>
+            <div><strong>4</strong><span>cm_res_device</span><b>89</b></div>
+          </div>
+        </div>
+        <div class="card insight">
+          <div class="card-title">异常关系告警 <a href="#">复核</a></div>
+          <div class="warn">
+            <div><span class="warn-dot"></span><span>loopdevinfo → device 字段推断需确认</span><b>中</b></div>
+            <div><span class="warn-dot"></span><span>bbinfo → device 无外键约束</span><b>中</b></div>
+            <div><span class="warn-dot"></span><span>ipranlooptopo 样例匹配不足</span><b>低</b></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="detail">
+      <section class="card detail-card">
+        <div class="detail-head">
+          <div class="entity-title">
+            <div class="entity-icon">▦</div>
+            <div>
+              <h2>device</h2>
+              <p>servopen · 设备 · BASE TABLE</p>
+            </div>
+          </div>
+          <div class="health">
+            <div>关系数<b>6</b></div>
+            <div>证据<b>推断</b></div>
+            <div>样例<b>10</b></div>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="active">字段详情</button>
+          <button>关系详情</button>
+          <button>样例数据</button>
+          <button>影响分析</button>
+        </div>
+        <div class="detail-body">
+          <div class="meta">
+            <span>实体描述</span><b>设备类实体，来源于 servopen 库。</b>
+            <span>主键 PK</span><b><span class="tag">DEVICEID</span></b>
+            <span>索引数</span><b>8</b>
+            <span>字段数</span><b>73</b>
+            <span>样例状态</span><b>已导出样例 · latest-time</b>
+            <span>敏感字段</span><b>账号、auth、token 默认脱敏</b>
+          </div>
+          <div class="path-box">
+            <strong>关系路径预览</strong>
+            <div class="path-flow"><span class="tag">device</span> → <span class="tag">loopdevinfo</span> / <span class="tag">bbinfo</span> → <span class="tag">ipranlooptopo</span></div>
+          </div>
+          <table>
+            <thead><tr><th>字段名</th><th>类型</th><th>键</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>DEVICEID</td><td>char(36)</td><td>PRI</td><td>设备主键</td></tr>
+              <tr><td>DEVICENAME</td><td>varchar(255)</td><td>-</td><td>设备名称</td></tr>
+              <tr><td>LOOPADDRESS</td><td>varchar(45)</td><td>MUL</td><td>Loopback 地址</td></tr>
+              <tr><td>DEVICETYPECODE</td><td>varchar(20)</td><td>-</td><td>设备类型</td></tr>
+              <tr><td>LATEST_TIME</td><td>datetime</td><td>-</td><td>采集更新时间</td></tr>
+              <tr><td>CREATE_TIME</td><td>datetime</td><td>-</td><td>入库时间</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+
+    <section class="drawer">
+      <div class="drawer-head"><b>关系详情 · loopdevinfo → device</b><span>×</span></div>
+      <div class="drawer-body">
+        <div class="drawer-item"><b>关系字段</b>ADEVICEID / BDEVICEID → DEVICEID</div>
+        <div class="drawer-item"><b>证据等级</b>字段与命名推断；当前无显式外键。</div>
+        <div class="drawer-item"><b>样例验证</b>10 条样例仅作辅助证据，未匹配不代表无关系。</div>
+        <div class="drawer-item"><b>排障用途</b>拓扑页面异常时，优先核查 device、loopdevinfo、bbinfo、ipranlooptopo。</div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
