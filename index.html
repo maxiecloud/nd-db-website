@@ -1525,6 +1525,7 @@
     [data-theme="dark"] .detail-inspector-head,
     [data-theme="dark"] .tabs,
     [data-theme="dark"] .detail-body,
+    [data-theme="dark"] .field-grid,
     [data-theme="dark"] .rel-row,
     [data-theme="dark"] .drill-row,
     [data-theme="dark"] .rank-item,
@@ -1541,6 +1542,40 @@
       color: var(--text);
       border-color: var(--line);
       box-shadow: var(--shadow-soft);
+    }
+    [data-theme="dark"] .field-row {
+      color: var(--text);
+      background: #171d26;
+      border-bottom-color: var(--line);
+    }
+    [data-theme="dark"] .field-row:nth-child(even) {
+      background: #1a202a;
+    }
+    [data-theme="dark"] .field-row.head {
+      background: #222936;
+      color: #b8c3d4;
+      box-shadow: 0 1px 0 var(--line);
+    }
+    [data-theme="dark"] .field-row code {
+      color: #f4f7fb;
+    }
+    [data-theme="dark"] .field-grid::-webkit-scrollbar,
+    [data-theme="dark"] .table-wrap::-webkit-scrollbar,
+    [data-theme="dark"] .detail::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    [data-theme="dark"] .field-grid::-webkit-scrollbar-track,
+    [data-theme="dark"] .table-wrap::-webkit-scrollbar-track,
+    [data-theme="dark"] .detail::-webkit-scrollbar-track {
+      background: #111722;
+    }
+    [data-theme="dark"] .field-grid::-webkit-scrollbar-thumb,
+    [data-theme="dark"] .table-wrap::-webkit-scrollbar-thumb,
+    [data-theme="dark"] .detail::-webkit-scrollbar-thumb {
+      background: #566173;
+      border: 3px solid #111722;
+      border-radius: 999px;
     }
     [data-theme="dark"] .chat-shell,
     [data-theme="dark"] .chat-main {
@@ -1629,6 +1664,7 @@
     }
     [data-theme="dark"] .bar-track,
     [data-theme="dark"] .donut::after,
+    [data-theme="dark"] .tag,
     [data-theme="dark"] .agent-markdown code,
     [data-theme="dark"] .agent-tool-btn:hover {
       background: #232a35;
