@@ -30,6 +30,11 @@
     }
 
     * { box-sizing: border-box; }
+    #root {
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+    }
     body {
       margin: 0;
       min-height: 100vh;
@@ -49,6 +54,30 @@
     }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
+    .particle-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      opacity: .6;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      transition: opacity .18s ease, filter .18s ease, mix-blend-mode .18s ease;
+    }
+    [data-theme="light"] .particle-backdrop {
+      mix-blend-mode: multiply;
+      filter: saturate(.92) contrast(.92);
+    }
+    [data-theme="dark"] .particle-backdrop {
+      mix-blend-mode: screen;
+      filter: saturate(1.08) contrast(1.04);
+    }
+    .react-workbench-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
     .theme-toggle {
       position: fixed;
       top: 76px;
