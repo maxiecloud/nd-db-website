@@ -6,6 +6,16 @@
   <title>数据库分析平台</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f74ff'/%3E%3Cpath d='M32 10 52 21 32 32 12 21 32 10Zm-14 20 14 8 14-8 6 4-20 12-20-12 6-4Zm0 14 14 8 14-8 6 4-20 12-20-12 6-4Z' fill='white'/%3E%3C/svg%3E">
   <script src="data/nengtiao-workbench-data.js"></script>
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('nengtiao-ui-theme');
+        document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
+      } catch (err) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg: #f5f5f7;
@@ -58,6 +68,27 @@
     }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
+    .theme-toggle {
+      position: fixed;
+      top: 76px;
+      right: 18px;
+      z-index: 65;
+      min-width: 104px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 0 12px;
+      color: var(--ink);
+      background: rgba(255,255,255,.90);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: saturate(180%) blur(18px);
+    }
+    .theme-toggle:hover { border-color: rgba(0,113,227,.36); color: var(--blue); }
+    .theme-toggle-icon { font-size: 15px; line-height: 1; }
     .app {
       min-height: 100vh;
       display: grid;
@@ -1427,6 +1458,206 @@
       background: rgba(0,113,227,.08);
     }
 
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #101318;
+      --surface: rgba(25,29,36,.92);
+      --surface-solid: #171b22;
+      --surface-soft: #202630;
+      --ink: #f4f7fb;
+      --text: #d7dee8;
+      --muted: #9aa6b8;
+      --line: #313947;
+      --line-strong: #475264;
+      --blue: #4da3ff;
+      --blue-2: #70b8ff;
+      --violet: #9b8cff;
+      --green: #41d982;
+      --orange: #ffb34d;
+      --red: #ff6b63;
+      --cyan: #38d6d0;
+      --shadow: 0 24px 70px rgba(0,0,0,.42);
+      --shadow-soft: 0 12px 30px rgba(0,0,0,.25);
+    }
+    [data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(77,163,255,.14), transparent 30%),
+        radial-gradient(circle at 84% 10%, rgba(65,217,130,.10), transparent 26%),
+        linear-gradient(180deg, #151922 0%, var(--bg) 100%);
+    }
+    [data-theme="dark"] .theme-toggle,
+    [data-theme="dark"] .topbar,
+    [data-theme="dark"] .top-select,
+    [data-theme="dark"] .global-search input,
+    [data-theme="dark"] .btn,
+    [data-theme="dark"] .field select,
+    [data-theme="dark"] .field input,
+    [data-theme="dark"] .scenario,
+    [data-theme="dark"] .tool,
+    [data-theme="dark"] .path-strip,
+    [data-theme="dark"] .edge-label,
+    [data-theme="dark"] .annotation-form-pop,
+    [data-theme="dark"] .annotation-form input,
+    [data-theme="dark"] .annotation-form select,
+    [data-theme="dark"] .annotation-form textarea,
+    [data-theme="dark"] .agent-compose,
+    [data-theme="dark"] .agent-model-select,
+    [data-theme="dark"] .agent-tool-btn,
+    [data-theme="dark"] .chat-pill,
+    [data-theme="dark"] .prompt-chips button,
+    [data-theme="dark"] .agent-settings-card,
+    [data-theme="dark"] .provider-card,
+    [data-theme="dark"] .settings-fields input,
+    [data-theme="dark"] .settings-fields select {
+      background: rgba(25,29,36,.92);
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+    [data-theme="dark"] .slash,
+    [data-theme="dark"] .card,
+    [data-theme="dark"] .side-card,
+    [data-theme="dark"] .kpis,
+    [data-theme="dark"] .kpi,
+    [data-theme="dark"] .filters,
+    [data-theme="dark"] .graph-side,
+    [data-theme="dark"] .graph-side .side-card,
+    [data-theme="dark"] .detail-inspector-head,
+    [data-theme="dark"] .tabs,
+    [data-theme="dark"] .detail-body,
+    [data-theme="dark"] .rel-row,
+    [data-theme="dark"] .drill-row,
+    [data-theme="dark"] .rank-item,
+    [data-theme="dark"] .alert-item,
+    [data-theme="dark"] .modal,
+    [data-theme="dark"] .annotation-panel,
+    [data-theme="dark"] .annotation-card,
+    [data-theme="dark"] .annotation-target,
+    [data-theme="dark"] .agent-evidence-panel,
+    [data-theme="dark"] .evidence-card,
+    [data-theme="dark"] .agent-markdown table,
+    [data-theme="dark"] .attachment-chip {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+    [data-theme="dark"] .chat-shell,
+    [data-theme="dark"] .chat-main {
+      color: var(--text);
+      background: radial-gradient(circle at 50% 35%, rgba(77,163,255,.09), transparent 28%), #101318;
+    }
+    [data-theme="dark"] .chat-side {
+      background: #151922;
+      border-right-color: var(--line);
+    }
+    [data-theme="dark"] .chat-brand,
+    [data-theme="dark"] .chat-user b,
+    [data-theme="dark"] .agent-head h3,
+    [data-theme="dark"] .agent-markdown h2,
+    [data-theme="dark"] .agent-markdown h3,
+    [data-theme="dark"] .agent-evidence-panel h3,
+    [data-theme="dark"] .agent-settings-head h3,
+    [data-theme="dark"] .provider-card,
+    [data-theme="dark"] .field label,
+    [data-theme="dark"] .table-node,
+    [data-theme="dark"] .node-head,
+    [data-theme="dark"] .node-field b,
+    [data-theme="dark"] th,
+    [data-theme="dark"] .provider-card strong,
+    [data-theme="dark"] .settings-fields label {
+      color: var(--ink);
+    }
+    [data-theme="dark"] .chat-brand small,
+    [data-theme="dark"] .chat-user span,
+    [data-theme="dark"] .agent-head small,
+    [data-theme="dark"] .agent-evidence-panel p,
+    [data-theme="dark"] .evidence-card small,
+    [data-theme="dark"] .provider-card small,
+    [data-theme="dark"] .agent-settings-head p {
+      color: var(--muted);
+    }
+    [data-theme="dark"] .chat-nav button,
+    [data-theme="dark"] .chat-recent button,
+    [data-theme="dark"] .agent-msg,
+    [data-theme="dark"] .agent-compose textarea {
+      color: var(--text);
+    }
+    [data-theme="dark"] .chat-nav button:hover,
+    [data-theme="dark"] .chat-recent button:hover,
+    [data-theme="dark"] .chat-nav button.active,
+    [data-theme="dark"] .scenario.active,
+    [data-theme="dark"] .quick-list button:hover,
+    [data-theme="dark"] .rel-row:hover,
+    [data-theme="dark"] .drill-row:hover {
+      background: rgba(77,163,255,.13);
+      border-color: rgba(77,163,255,.38);
+      color: var(--blue);
+    }
+    [data-theme="dark"] .graph-card.fullscreen,
+    [data-theme="dark"] .graph-work {
+      background:
+        radial-gradient(circle at center, rgba(77,163,255,.12), transparent 38%),
+        linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px),
+        #111722;
+      background-size: auto, 28px 28px, 28px 28px, auto;
+    }
+    [data-theme="dark"] .table-node,
+    [data-theme="dark"] .table-node.selected,
+    [data-theme="dark"] .graph-node,
+    [data-theme="dark"] .graph-node.selected {
+      background: #1a202a;
+      border-color: var(--line-strong);
+      color: var(--ink);
+      box-shadow: 0 18px 42px rgba(0,0,0,.34);
+    }
+    [data-theme="dark"] .node-head {
+      background: linear-gradient(180deg, #232a35, #1a202a);
+      border-bottom-color: var(--line);
+    }
+    [data-theme="dark"] .node-fields,
+    [data-theme="dark"] th {
+      background: #171d26;
+    }
+    [data-theme="dark"] .node-field,
+    [data-theme="dark"] td,
+    [data-theme="dark"] th,
+    [data-theme="dark"] .agent-markdown th,
+    [data-theme="dark"] .agent-markdown td {
+      border-color: var(--line);
+    }
+    [data-theme="dark"] .bar-track,
+    [data-theme="dark"] .donut::after,
+    [data-theme="dark"] .agent-markdown code,
+    [data-theme="dark"] .agent-tool-btn:hover {
+      background: #232a35;
+      color: var(--ink);
+    }
+    [data-theme="dark"] .agent-markdown th {
+      background: #202733;
+      color: var(--ink);
+    }
+    [data-theme="dark"] .agent-settings,
+    [data-theme="dark"] .inspector {
+      background: rgba(5,8,13,.62);
+    }
+    [data-theme="dark"] .agent-settings-head,
+    [data-theme="dark"] .agent-settings-actions,
+    [data-theme="dark"] .chat-user {
+      border-color: var(--line);
+    }
+    [data-theme="dark"] .annotation-marker {
+      border-color: rgba(255,179,77,.78);
+      background: rgba(255,179,77,.22);
+      color: var(--orange);
+    }
+    [data-theme="dark"] .toast {
+      background: rgba(11,15,22,.96);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: .01ms !important;
@@ -1446,6 +1677,7 @@
     }
     @media (max-width: 980px) {
       body { overflow: auto; }
+      .theme-toggle { top: 14px; right: 14px; min-width: 92px; }
       .chat-shell { grid-template-columns: 1fr; }
       .chat-side { min-height: auto; max-height: none; }
       .chat-stage { padding: 8px 14px 0; }
@@ -1470,6 +1702,10 @@
   </style>
 </head>
 <body class="db-only">
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换为黑色主题" title="切换白色/黑色主题">
+    <span class="theme-toggle-icon" aria-hidden="true">◐</span>
+    <span class="theme-toggle-text">黑色</span>
+  </button>
   <section class="chat-shell app-view" id="chatShell">
     <aside class="chat-side">
       <div class="chat-brand">
@@ -1758,6 +1994,7 @@
     </header>
     <div class="annotation-list" id="annotationList"></div>
     <div class="annotation-actions">
+      <button class="mini-btn annotation-toggle" id="annotationToggle" type="button">标注模式</button>
       <button class="mini-btn primary" id="exportAnnotationsMd" type="button">导出 Markdown</button>
       <button class="mini-btn" id="exportAnnotationsJson" type="button">导出 JSON</button>
       <button class="mini-btn danger" id="clearAnnotations" type="button">清空</button>
@@ -1964,6 +2201,7 @@
     }
 
     function init() {
+      initTheme();
       fillFilters();
       bindEvents();
       initPrismBackground();
@@ -1973,6 +2211,33 @@
       renderGraph();
       renderDetail();
       renderAnalysis();
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('nengtiao-ui-theme');
+      setTheme(saved === 'dark' ? 'dark' : 'light', { persist: false });
+    }
+
+    function setTheme(theme, options = {}) {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      document.body.dataset.theme = next;
+      if (options.persist !== false) localStorage.setItem('nengtiao-ui-theme', next);
+      const button = el('themeToggle');
+      if (!button) return;
+      const isDark = next === 'dark';
+      button.setAttribute('aria-label', isDark ? '切换为白色主题' : '切换为黑色主题');
+      button.setAttribute('title', isDark ? '切换为白色主题' : '切换为黑色主题');
+      const text = button.querySelector('.theme-toggle-text');
+      const icon = button.querySelector('.theme-toggle-icon');
+      if (text) text.textContent = isDark ? '白色' : '黑色';
+      if (icon) icon.textContent = isDark ? '☼' : '◐';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      setTheme(current === 'dark' ? 'light' : 'dark');
+      showToast(`已切换为${document.documentElement.dataset.theme === 'dark' ? '黑色' : '白色'}主题。`);
     }
 
     function initPrismBackground() {
@@ -2156,6 +2421,7 @@
     }
 
     function bindEvents() {
+      el('themeToggle').addEventListener('click', toggleTheme);
       el('searchInput').addEventListener('input', e => {
         state.search = e.target.value.trim().toLowerCase();
         if (state.search) state.scenario = '';
@@ -2193,6 +2459,12 @@
       el('agentFileInput').addEventListener('change', e => handleAgentFiles(e.target.files));
       el('closeAgentSettings').addEventListener('click', closeAgentSettings);
       el('saveAgentSettings').addEventListener('click', saveAgentSettingsDraft);
+      el('annotationToggle').addEventListener('click', toggleAnnotationMode);
+      el('annotationForm').addEventListener('submit', saveAnnotationFromForm);
+      el('cancelAnnotation').addEventListener('click', closeAnnotationForm);
+      el('exportAnnotationsMd').addEventListener('click', exportAnnotationsMarkdown);
+      el('exportAnnotationsJson').addEventListener('click', exportAnnotationsJson);
+      el('clearAnnotations').addEventListener('click', clearAnnotations);
       el('agentInput').addEventListener('keydown', e => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
@@ -2219,6 +2491,7 @@
         const target = e.target.closest('[data-agent-open-workbench]');
         if (target) openWorkbenchEntity(target.dataset.agentOpenWorkbench);
       });
+      document.addEventListener('click', handleAnnotationPageClick);
       document.querySelectorAll('[data-drill]').forEach(btn => {
         btn.addEventListener('click', () => handleBottomDrillDown(btn.dataset.drill));
       });
