@@ -1,8 +1,7 @@
-logs/
-*.log
-*.err.log
 node_modules/
 dist/
-.vite/
-.DS_Store
-Thumbs.db
+*.log
+*.err.log
+*.out.log
+.env
+.env.*

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>数据库分析平台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f74ff'/%3E%3Cpath d='M32 10 52 21 32 32 12 21 32 10Zm-14 20 14 8 14-8 6 4-20 12-20-12 6-4Zm0 14 14 8 14-8 6 4-20 12-20-12 6-4Z' fill='white'/%3E%3C/svg%3E">
+    <script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('nengtiao-ui-theme');
+          document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
+        } catch (err) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <script src="/data/nengtiao-workbench-data.js"></script>
+  </head>
+  <body class="db-only">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
